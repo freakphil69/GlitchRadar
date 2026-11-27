@@ -1,0 +1,45 @@
+name: Submit run-18 AAB (vc 1794862441) to Play internal test
+
+on:
+  push:
+    branches:
+      - ops/play-aab-4524185-vc1794862441
+    paths:
+      - '.github/workflows/play-submit-internal.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.22.3'
+      - uses: actions/download-artifact@v4
+        with:
+          name: glitchradar-play-aab
+          run-id: '46016909340'
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/aab
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+      - name: Upload AAB to Google Play internal track (draft)
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          EAS_NO_VCS: '1'
+        run: |
+          set -euo pipefail
+          AAB="$RUNNER_TEMP/aab/GlitchRadar-1.0.0-vc1794862441-4524185.aab"
+          ls -la "$AAB"
+          eas submit --platform android --profile production --path "$AAB" --non-interactive --wait
