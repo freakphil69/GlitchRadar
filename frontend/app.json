@@ -16,7 +16,8 @@
         "foregroundImage": "./assets/images/adaptive-icon.png",
         "backgroundColor": "#0D1117"
       },
-      "package": "glitchradar.app"
+      "package": "glitchradar.app",
+      "versionCode": 1794862441
     },
     "web": {
       "bundler": "metro",

@@ -1,0 +1,90 @@
+name: Play AAB from run 18 source (local build, version code 1794862441)
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - ops/play-aab-4524185-vc1794862441
+
+permissions:
+  contents: read
+
+concurrency:
+  group: glitchradar-play-local-aab
+  cancel-in-progress: false
+
+jobs:
+  aab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    defaults:
+      run:
+        working-directory: frontend
+    env:
+      PLAY_VERSION_CODE: '1794862441'
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify app source equals run 18 (commit 4524185) except version settings
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --depth=50 origin 4524185abbde446d632a9b22666761f7854f36ef
+          git diff --stat 4524185abbde446d632a9b22666761f7854f36ef HEAD -- . ':!eas.json' ':!app.json'
+          git diff --quiet 4524185abbde446d632a9b22666761f7854f36ef HEAD -- . ':!eas.json' ':!app.json'
+          node -e 'const a=require("./app.json");if(String(a.expo.android.versionCode)!==process.env.PLAY_VERSION_CODE)throw Error("wrong versionCode")'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.22.3'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Generate existing mascot branding
+        run: |
+          python -m pip install 'Pillow==11.3.0'
+          python scripts/render_logo.py
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+      - name: Install dependencies exactly as run 18
+        run: |
+          npm install --global npm@11.19.1
+          node -e "const fs=require('fs');const p=JSON.parse(fs.readFileSync('package.json','utf8'));p.packageManager='npm@11.19.1';fs.writeFileSync('package.json',JSON.stringify(p,null,2)+'\n');"
+          npm ci --no-audit --no-fund
+      - name: Regression, offer policy, type and lint checks
+        run: |
+          npm run test:beta
+          node --test scripts/test-offer-policy.cjs
+          npx --no-install tsc --noEmit
+          CI=1 npm run lint
+      - name: Build signed AAB on this GitHub runner (no Expo cloud build quota)
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          EAS_NO_VCS: '1'
+          EAS_BUILD_NO_EXPO_GO_WARNING: 'true'
+        run: |
+          set -euo pipefail
+          eas whoami
+          eas build --local --platform android --profile production --non-interactive --output "$RUNNER_TEMP/GlitchRadar-1.0.0-vc1794862441-4524185.aab"
+      - name: Verify package and version code inside the AAB
+        run: |
+          set -euo pipefail
+          curl -sSL -o "$RUNNER_TEMP/bundletool.jar" https://github.com/google/bundletool/releases/download/1.18.1/bundletool-all-1.18.1.jar
+          AAB="$RUNNER_TEMP/GlitchRadar-1.0.0-vc1794862441-4524185.aab"
+          VC=$(java -jar "$RUNNER_TEMP/bundletool.jar" dump manifest --bundle "$AAB" --xpath /manifest/@android:versionCode)
+          PKG=$(java -jar "$RUNNER_TEMP/bundletool.jar" dump manifest --bundle "$AAB" --xpath /manifest/@package)
+          echo "package=$PKG versionCode=$VC"
+          test "$VC" = "$PLAY_VERSION_CODE"
+          test "$PKG" = "glitchradar.app"
+          jarsigner -verify "$AAB" | tail -1
+          echo "AAB ready: package $PKG, version code $VC, source 4524185 (run 18). Download artifact glitchradar-play-aab." >> "$GITHUB_STEP_SUMMARY"
+      - name: Save AAB for Play Console
+        uses: actions/upload-artifact@v4
+        with:
+          name: glitchradar-play-aab
+          path: ${{ runner.temp }}/GlitchRadar-1.0.0-vc1794862441-4524185.aab
+          if-no-files-found: error
+          retention-days: 30
