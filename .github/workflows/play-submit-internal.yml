@@ -34,6 +34,10 @@ jobs:
         with:
           eas-version: latest
           token: ${{ secrets.EXPO_TOKEN }}
+      - name: Install dependencies (needed to read app config)
+        run: |
+          npm install --global npm@11.19.1
+          npm ci --no-audit --no-fund
       - name: Upload AAB to Google Play internal track (draft)
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}

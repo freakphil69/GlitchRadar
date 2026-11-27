@@ -5,6 +5,8 @@ on:
   push:
     branches:
       - ops/play-aab-4524185-vc1794862441
+    paths:
+      - frontend/**
 
 permissions:
   contents: read
