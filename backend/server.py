@@ -21,6 +21,7 @@ import ai_budget
 from urllib.parse import parse_qsl, quote, urlencode, urlsplit, urlunsplit
 
 from auth import ensure_auth_indexes, make_auth
+from moderation import make_moderation
 from feeds import FEEDS, PRICE_RE, _price, _to_text, fetch_all_feeds
 from http_limits import ResponseTooLarge, bounded_get
 from link_checks import check_product_link, purchase_link_allowed
@@ -968,6 +969,7 @@ async def hall_of_fame(limit: int = 20):
 
 app.include_router(api_router)
 app.include_router(auth_router)
+app.include_router(make_moderation(db, current_user))
 
 app.add_middleware(
     CORSMiddleware,

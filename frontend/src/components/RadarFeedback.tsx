@@ -62,7 +62,7 @@ export function RadarFeedback() {
 
   return (
     <View style={styles.card} testID="feedback-card">
-      <Text style={styles.sectionTitle}>DEIN SIGNAL AN UNS</Text>
+      <Text style={styles.sectionTitle}>PRIVATES FEEDBACK ANS TEAM</Text>
       <Text style={styles.headline}>Wie gefällt dir GlitchRadar?</Text>
 
       {summary && summary.count >= 3 && summary.average !== null ? (

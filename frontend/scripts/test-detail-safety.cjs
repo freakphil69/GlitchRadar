@@ -28,6 +28,7 @@ function mount(overrides = {}, options = {}) {
     "react-native-safe-area-context": { useSafeAreaInsets: () => ({ top: 0, bottom: 0 }) },
     "@/src/components/Age": { Age: "Age" }, "@/src/components/ChipRow": { ChipRow: "ChipRow" },
     "@/src/components/Countdown": { Countdown: "Countdown" },
+    "@/src/components/CommentsSection": { CommentsSection: "CommentsSection" },
     "@/src/components/Toast": { useToast: () => () => events.push(["toast"]) },
     "@/src/lib/format": { fmtMoney: String, fmtPrice: String, imgSrc: String, fmtDateTime: () => "date" },
     "@/src/lib/offer-target": {
@@ -74,6 +75,7 @@ function mount(overrides = {}, options = {}) {
 }
 
 test("opening an offer never starts an optional paid analysis", () => {
+  assert.ok(mount().nodes.some(node => node.type === "CommentsSection" && node.props.glitchId));
   assert.equal(mount().calls(), 0);
 });
 

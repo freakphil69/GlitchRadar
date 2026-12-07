@@ -6,6 +6,7 @@ import MaterialCommunityIcons from "@react-native-vector-icons/material-design-i
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { RadarFeedback } from "@/src/components/RadarFeedback";
+import { CommentsSection } from "@/src/components/CommentsSection";
 import { fonts, makeStyles, radius, spacing, useTheme } from "@/src/theme";
 
 const FAQ: { q: string; a: string }[] = [
@@ -75,7 +76,8 @@ export default function FaqScreen() {
           </Pressable>
           <Text style={styles.title}>FAQ & FEEDBACK</Text>
         </View>
-        <Text style={styles.intro}>Häufige Fragen zu GlitchRadar. Tippe auf eine Frage für die Antwort. Ganz unten kannst du die App bewerten.</Text>
+        <CommentsSection />
+        <Text style={[styles.intro, {marginTop: spacing.lg}]}>Häufige Fragen zu GlitchRadar. Ganz unten kannst du die App privat bewerten.</Text>
         {FAQ.map((item, i) => (
           <Pressable
             key={item.q}
