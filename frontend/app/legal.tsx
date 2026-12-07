@@ -7,6 +7,10 @@ import { fonts, makeStyles, radius, spacing, useTheme } from "@/src/theme";
 
 const SECTIONS: { title: string; body: string }[] = [
   {
+    title: "IDEENRUNDE & DEAL-KOMMENTARE",
+    body: "Im Unterschied zur privaten App-Bewertung sind freigegebene Beiträge für andere angemeldete Mitglieder sichtbar. Wir speichern Beitrag, Konto-ID, Zeitpunkt, Regelbestätigung und Prüfstatus. Dein Profilname, Foto und deine E-Mail werden am Beitrag nicht angezeigt. Eine technische Autorenkennung ermöglicht das Blockieren. Bei Meldungen speichern wir meldendes Konto, Ziel, Grund und Bearbeitungsstatus; bei Blockierungen die beteiligten Kontokennungen. Beiträge und Mitglieder kannst du am Beitrag melden. Für Löschwünsche oder dringende Kinderschutzhinweise nutze den Kontakt im Impressum. Sende kein belastendes Bild- oder Videomaterial.",
+  },
+  {
     title: "IMPRESSUM",
     body:
       "Angaben gemäß § 5 DDG\n\nPhilipp Köhler\nKleiner Diebsteig 25\n18439 Stralsund\nDeutschland\n\nE-Mail: philippkohler940@gmail.com\n\nVerantwortlich für den Inhalt nach § 18 Abs. 2 MStV: Philipp Köhler, Anschrift wie oben.",

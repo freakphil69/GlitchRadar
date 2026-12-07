@@ -15,6 +15,7 @@ import MaterialCommunityIcons from "@react-native-vector-icons/material-design-i
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Age } from "@/src/components/Age";
+import { CommentsSection } from "@/src/components/CommentsSection";
 import { ChipRow } from "@/src/components/ChipRow";
 import { Countdown } from "@/src/components/Countdown";
 import { useToast } from "@/src/components/Toast";
@@ -354,6 +355,7 @@ export default function GlitchDetailScreen() {
             </Pressable>
           </View>
         )}
+        <CommentsSection key={glitch.id} glitchId={glitch.id} />
       </ScrollView>
 
       <View style={[styles.ctaWrap, { paddingBottom: insets.bottom + 12 }]}>

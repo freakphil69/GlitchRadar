@@ -208,9 +208,4 @@ def make_auth(db):
             )
         return {"ok": True}
 
-    # Moderation (Melden, Blockieren, Kommentare): Routen tragen ihren /api-Pfad bereits,
-    # darum werden sie direkt an den Auth-Router gehaengt, den server.py ohnehin einbindet.
-    from moderation import make_moderation
-    router.routes.extend(make_moderation(db, current_user).routes)
-
     return router, current_user

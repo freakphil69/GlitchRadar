@@ -66,6 +66,10 @@ export async function apiPut<T>(path: string, body: unknown): Promise<T> {
   });
 }
 
+export async function apiDelete<T>(path: string): Promise<T> {
+  return request<T>(path, { method: "DELETE", headers: headers(false) });
+}
+
 async function request<T>(path: string, init: RequestInit, timeoutMs = 20_000): Promise<T> {
   if (!/^https?:\/\/[^/]+/.test(BACKEND_URL)) {
     throw new Error("Backend ist nicht konfiguriert. Bitte die App-Konfiguration prüfen.");
