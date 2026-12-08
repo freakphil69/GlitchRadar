@@ -10,7 +10,10 @@
       },
       "distribution": "internal",
       "environment": "preview",
-      "node": "24.22.3"
+      "node": "24.22.3",
+      "env": {
+        "EXPO_PUBLIC_BACKEND_URL": "https://glitchradar-api.vercel.app"
+      }
     },
     "production": {
       "android": {
@@ -18,7 +21,10 @@
       },
       "autoIncrement": true,
       "environment": "production",
-      "node": "24.22.3"
+      "node": "24.22.3",
+      "env": {
+        "EXPO_PUBLIC_BACKEND_URL": "https://glitchradar-api.vercel.app"
+      }
     }
   },
   "submit": {

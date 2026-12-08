@@ -6,7 +6,7 @@
 GlitchRadar: Preisfehler-Radar
 
 **Kurzbeschreibung (max. 80):**
-Preisfehler, Gutscheine & Lieferando-Codes in Echtzeit finden – bevor sie weg sind
+It finds the lowest price or dies trying
 
 **Ausführliche Beschreibung (max. 4000):**
 Preisfehler sind nach Minuten wieder weg. GlitchRadar findet sie zuerst.
@@ -31,7 +31,7 @@ Teste PRO 3 Tage kostenlos. Danach: unbegrenzte KI-Scans und alle Funktionen ohn
 ℹ️ HINWEIS
 GlitchRadar ist kein Shop. Wir zeigen öffentlich geteilte Angebote. Bei Preisfehlern entscheidet der Händler, ob er die Bestellung ausliefert. Einige Links sind Affiliate-Links (Werbung): Für dich bleibt der Preis gleich, wir erhalten eventuell eine kleine Provision.
 
-Schneller als der Patch. GlitchRadar.
+It finds the lowest price or dies trying
 
 ## Apple App Store
 
