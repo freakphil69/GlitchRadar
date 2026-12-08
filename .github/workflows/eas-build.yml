@@ -5,7 +5,7 @@ on:
       profile:
         description: EAS build profile
         required: true
-        default: preview
+        default: production
         type: choice
         options: [production, preview]
   push:
@@ -69,7 +69,7 @@ jobs:
       - name: Build on Expo and wait for native result
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
-          PROFILE: ${{ inputs.profile || 'preview' }}
+          PROFILE: ${{ inputs.profile || 'production' }}
         run: |
           eas whoami
           eas build --platform android --profile "$PROFILE" --non-interactive --wait --json > eas-build.json
