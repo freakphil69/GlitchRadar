@@ -13,6 +13,7 @@ on:
     paths:
       - '.github/workflows/eas-build.yml'
       - 'frontend/app.json'
+      - 'frontend/eas.json'
       - 'frontend/src/components/AppSplash.tsx'
       - 'frontend/assets/**'
       - 'frontend/scripts/render_logo.py'
