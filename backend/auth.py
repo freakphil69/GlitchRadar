@@ -208,4 +208,31 @@ def make_auth(db):
             )
         return {"ok": True}
 
+    @router.delete("/account")
+    async def delete_account(request: Request):
+        user = await current_user(request)
+        user_id = user["user_id"]
+        email = user.get("email")
+        token = request.headers.get("Authorization", "")[7:].strip()
+
+        await db.user_sessions.delete_many({"user_id": user_id})
+        if email:
+            await db.login_attempts.delete_many({"email": email})
+        await db.stashes.delete_many({"user_id": user_id})
+        await db.comments.delete_many({"author_id": user_id})
+        await db.blocks.delete_many({"$or": [{"user_id": user_id}, {"blocked_id": user_id}]})
+        await db.users.delete_one({"user_id": user_id})
+
+        try:
+            payload = jwt.decode(token, JWT_SECRET, algorithms=[JWT_ALG], audience=JWT_AUDIENCE)
+            await db.revoked_tokens.update_one(
+                {"jti": payload["jti"]},
+                {"$set": {"jti": payload["jti"], "expires_at": datetime.fromtimestamp(payload["exp"], timezone.utc)}},
+                upsert=True,
+            )
+        except jwt.InvalidTokenError:
+            pass
+
+        return {"ok": True, "deleted": True}
+
     return router, current_user

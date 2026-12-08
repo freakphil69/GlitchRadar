@@ -90,7 +90,7 @@
       color: var(--muted);
       font-size: 14px;
     }
-    ul {
+    ul, ol {
       padding-left: 18px;
       margin: 8px 0;
     }
@@ -115,12 +115,45 @@
         Dein Radar für Preisfehler, Gutscheincodes und außergewöhnliche Deals aus öffentlichen Deal-Feeds – mit direktem Link zum Original-Beitrag.
       </p>
       <nav>
+        <a href="#konto-loeschen">Konto löschen</a>
         <a href="#support">Support &amp; Kontakt</a>
         <a href="#impressum">Impressum</a>
         <a href="#datenschutz">Datenschutz</a>
         <a href="#quellen">Quellen &amp; Haftung</a>
       </nav>
     </header>
+
+    <section id="konto-loeschen">
+      <h2>Konto &amp; Daten löschen (GlitchRadar – Philipp Köhler)</h2>
+      <p>
+        Du kannst dein GlitchRadar-Konto und alle zugehörigen Daten jederzeit direkt in der App oder per E-Mail löschen lassen.
+      </p>
+      <p><strong>Option 1: Direkt in der App (sofortige Löschung)</strong></p>
+      <ol>
+        <li>Öffne die App <strong>GlitchRadar</strong> und melde dich an.</li>
+        <li>Wechsle unten zum Tab <strong>Terminal</strong>.</li>
+        <li>Tippe im Kontobereich auf <strong>Konto löschen → LÖSCHEN</strong> und bestätige den Hinweis.</li>
+      </ol>
+      <p><strong>Option 2: Ohne App per E-Mail anfordern</strong></p>
+      <ol>
+        <li>Sende eine E-Mail an <a class="mail" href="mailto:philippkohler940@gmail.com?subject=Kontol%C3%B6schung%20GlitchRadar">philippkohler940@gmail.com</a> mit dem Betreff <strong>„Kontolöschung GlitchRadar“</strong>.</li>
+        <li>Gib die in deinem Konto registrierte E-Mail-Adresse an.</li>
+        <li>Wir löschen dein Konto und alle zugehörigen Daten innerhalb von <strong>7 Tagen</strong> und bestätigen dir die Löschung per E-Mail.</li>
+      </ol>
+      <p><strong>Welche Daten gelöscht werden:</strong></p>
+      <ul>
+        <li>Benutzerkonto (E-Mail-Adresse, Name, ggf. Profilbild, verschlüsselter Passwort-Hash, Login-Versuche)</li>
+        <li>Aktive Sitzungen und Auth-Tokens</li>
+        <li>Dein synchronisierter Stash (gespeicherte Deals und Ersparnis-Einträge)</li>
+        <li>Deine verfassten Kommentare sowie deine Blockierliste</li>
+      </ul>
+      <p><strong>Aufbewahrung &amp; Hinweise:</strong></p>
+      <ul>
+        <li>Personenbezogene Kontodaten werden nach der Löschung <strong>nicht</strong> weiter aufbewahrt (Aufbewahrungsdauer: 0 Tage nach Durchführung).</li>
+        <li>Anonymisierte technische Server-Logs sowie anonyme Abstimmungszähler sind keinem Konto zugeordnet und werden turnusmäßig gelöscht.</li>
+        <li>Bestehende PRO-Abos werden direkt über Google Play bzw. den Apple App Store abgerechnet und müssen dort separat gekündigt werden.</li>
+      </ul>
+    </section>
 
     <section id="support">
       <h2>Support &amp; Kontakt</h2>
@@ -163,7 +196,7 @@
       <p><strong>Welche Daten wir verarbeiten:</strong></p>
       <ul>
         <li>Ohne Konto werden Stash, Einstellungen und Abstimmungen nur lokal auf deinem Gerät gespeichert.</li>
-        <li>Mit Konto speichern wir E-Mail, Name, ggf. Profilbild (bei Google-Login), ein verschlüsseltes Passwort (bcrypt) und deinen Stash, um ihn geräteübergreifend zu synchronisieren (Art. 6 Abs. 1 lit. b DSGVO). Die Google-Anmeldung läuft über den Dienst Emergent Auth. Für die Löschung deines Kontos schreib eine E-Mail an die Adresse im Impressum.</li>
+        <li>Mit Konto speichern wir E-Mail, Name, ggf. Profilbild (bei Google-Login), ein verschlüsseltes Passwort (bcrypt) und deinen Stash, um ihn geräteübergreifend zu synchronisieren (Art. 6 Abs. 1 lit. b DSGVO). Die Google-Anmeldung läuft über den Dienst Emergent Auth. Für die Löschung deines Kontos nutze die Funktion in der App oder die Anleitung unter <a class="mail" href="#konto-loeschen">Konto löschen</a>.</li>
         <li>Beim Laden der Deals sendet die App technisch notwendige Anfragen an unseren Server (IP-Adresse, Zeitpunkt). Diese Server-Logs dienen dem sicheren Betrieb (Art. 6 Abs. 1 lit. f DSGVO).</li>
         <li>Abstimmungen zu Codes werden anonym gezählt.</li>
         <li>Feedback (Bewertung, optionale Stichworte und Kommentar) speichern wir ohne Namen oder Konto. Zum Schutz vor Spam speichern wir nicht deine IP-Adresse, sondern nur einen daraus berechneten Prüfwert mit zufälligem Schlüssel, der regelmäßig wechselt. Kommentare werden nicht öffentlich angezeigt (Art. 6 Abs. 1 lit. f DSGVO).</li>

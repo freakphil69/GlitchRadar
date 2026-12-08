@@ -1,4 +1,5 @@
-import { Pressable, ScrollView, Switch, Text, View } from "react-native";
+import { useState } from "react";
+import { Alert, Platform, Pressable, ScrollView, Switch, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import MaterialCommunityIcons from "@react-native-vector-icons/material-design-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -39,11 +40,40 @@ export default function TerminalScreen() {
   const stash = useStash();
   const { isSubscribed, isPro, trialActive, trialEndsAt } = useSubscription();
   const auth = useAuth();
+  const [deletingAccount, setDeletingAccount] = useState(false);
   const bottomChrome = usesNativeTabs ? insets.bottom : 0;
 
   const onLogout = async () => {
     await auth.logout();
     toast("Abgemeldet", "info");
+  };
+
+  const performDeleteAccount = async () => {
+    setDeletingAccount(true);
+    try {
+      await auth.deleteAccount();
+      toast("Konto wurde dauerhaft gelöscht", "info");
+    } catch (e) {
+      toast((e as Error).message || "Konto konnte nicht gelöscht werden", "error");
+    } finally {
+      setDeletingAccount(false);
+    }
+  };
+
+  const onDeleteAccount = () => {
+    if (deletingAccount) return;
+    const msg =
+      "Dein Konto, dein synchronisierter Stash sowie deine Kommentare und Blockierungen werden dauerhaft gelöscht. Aktive Abos müssen separat im Google Play Store bzw. App Store gekündigt werden.";
+    if (Platform.OS === "web" && typeof window !== "undefined") {
+      if (window.confirm(`Konto dauerhaft löschen?\n\n${msg}`)) {
+        performDeleteAccount();
+      }
+      return;
+    }
+    Alert.alert("Konto dauerhaft löschen?", msg, [
+      { text: "Abbrechen", style: "cancel" },
+      { text: "Endgültig löschen", style: "destructive", onPress: performDeleteAccount },
+    ]);
   };
 
   const onClearStash = () => {
@@ -87,16 +117,35 @@ export default function TerminalScreen() {
 
         <View style={[styles.card, { marginBottom: spacing.md }]} testID="terminal-account-card">
           {auth.user ? (
-            <View style={styles.row}>
-              <MaterialCommunityIcons name="account-circle" size={28} color={colors.success} />
-              <View style={{ flex: 1 }}>
-                <Text style={styles.rowTitle} numberOfLines={1}>{auth.user.name || auth.user.email}</Text>
-                <Text style={styles.rowText} numberOfLines={1}>{auth.user.email} · Stash wird synchronisiert</Text>
+            <>
+              <View style={styles.row}>
+                <MaterialCommunityIcons name="account-circle" size={28} color={colors.success} />
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.rowTitle} numberOfLines={1}>{auth.user.name || auth.user.email}</Text>
+                  <Text style={styles.rowText} numberOfLines={1}>{auth.user.email} · Stash wird synchronisiert</Text>
+                </View>
+                <Pressable testID="terminal-logout-button" onPress={onLogout} style={styles.dangerButton} hitSlop={6}>
+                  <Text style={styles.dangerButtonText}>ABMELDEN</Text>
+                </Pressable>
               </View>
-              <Pressable testID="terminal-logout-button" onPress={onLogout} style={styles.dangerButton} hitSlop={6}>
-                <Text style={styles.dangerButtonText}>ABMELDEN</Text>
-              </Pressable>
-            </View>
+              <View style={styles.divider} />
+              <View style={styles.row}>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.rowTitle}>Konto löschen</Text>
+                  <Text style={styles.rowText}>Konto, synchronisierten Stash und Kommentare dauerhaft entfernen.</Text>
+                </View>
+                <Pressable
+                  testID="terminal-delete-account-button"
+                  onPress={onDeleteAccount}
+                  disabled={deletingAccount}
+                  style={[styles.dangerButton, deletingAccount && { opacity: 0.5 }]}
+                  hitSlop={6}
+                >
+                  <MaterialCommunityIcons name="account-remove-outline" size={16} color={colors.error} />
+                  <Text style={styles.dangerButtonText}>{deletingAccount ? "..." : "LÖSCHEN"}</Text>
+                </Pressable>
+              </View>
+            </>
           ) : (
             <Pressable testID="terminal-login-button" onPress={() => router.push("/login")} style={styles.row}>
               <MaterialCommunityIcons name="account-plus" size={24} color={colors.brandPrimary} />

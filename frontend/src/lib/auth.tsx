@@ -5,7 +5,7 @@ import * as WebBrowser from "expo-web-browser";
 import Purchases from "react-native-purchases";
 import { useQueryClient } from "@tanstack/react-query";
 
-import { ApiError, apiGet, apiPost, setAuthToken, setUnauthorizedHandler } from "./api";
+import { ApiError, apiDelete, apiGet, apiPost, setAuthToken, setUnauthorizedHandler } from "./api";
 import { rcEnabled } from "./revenuecat";
 import { syncStash } from "./stash";
 import { storage } from "@/src/utils/storage";
@@ -203,7 +203,13 @@ function useAuthState() {
     await clearSession();
   };
 
-  return { user, loading, authError, identityError, loginEmail, register, loginGoogle, logout };
+  const deleteAccount = async () => {
+    await apiDelete("/auth/account");
+    await clearSession();
+    qc.invalidateQueries({ queryKey: ["stash"] });
+  };
+
+  return { user, loading, authError, identityError, loginEmail, register, loginGoogle, logout, deleteAccount };
 }
 
 type AuthValue = ReturnType<typeof useAuthState>;
