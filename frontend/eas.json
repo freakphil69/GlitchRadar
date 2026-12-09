@@ -12,7 +12,7 @@
       "environment": "preview",
       "node": "24.22.3",
       "env": {
-        "EXPO_PUBLIC_BACKEND_URL": "https://glitchradar-api.vercel.app"
+        "EXPO_PUBLIC_BACKEND_URL": "https://error-scout-20.preview.emergentagent.com"
       }
     },
     "production": {
@@ -23,7 +23,7 @@
       "environment": "production",
       "node": "24.22.3",
       "env": {
-        "EXPO_PUBLIC_BACKEND_URL": "https://glitchradar-api.vercel.app"
+        "EXPO_PUBLIC_BACKEND_URL": "https://error-scout-20.preview.emergentagent.com"
       }
     }
   },
