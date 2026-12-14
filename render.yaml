@@ -1,0 +1,16 @@
+services:
+- type: web
+  name: glitchradar-api
+  runtime: python
+  region: frankfurt
+  plan: starter
+  rootDir: backend
+  buildCommand: python -m pip install -r requirements.txt
+  startCommand: python -m uvicorn server:app --host 0.0.0.0 --port "$PORT"
+  envVars:
+  - key: MONGO_URL
+    sync: false
+  - key: DB_NAME
+    sync: false
+  - key: JWT_SECRET
+    sync: false
