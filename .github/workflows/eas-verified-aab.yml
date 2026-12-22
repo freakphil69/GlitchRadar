@@ -1,0 +1,84 @@
+name: EAS Verified Test AAB
+on:
+  workflow_dispatch:
+    inputs:
+      backend_url:
+        description: Public HTTPS backend origin, without /api
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: eas-android-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.22.3'
+      - name: Verify live deal API and configure this build
+        env:
+          BACKEND_URL: ${{ inputs.backend_url }}
+        run: |
+          node --input-type=module <<'JS'
+          import { readFileSync, writeFileSync, appendFileSync } from 'node:fs';
+          const url = new URL(process.env.BACKEND_URL.trim());
+          if (url.protocol !== 'https:' || url.username || url.password || url.pathname !== '/' || url.search || url.hash || url.hostname.endsWith('.preview.emergentagent.com') || url.hostname === 'localhost') throw new Error('Use a live public HTTPS origin without /api.');
+          const response = await fetch(new URL('/api/glitches', url), { redirect: 'error', signal: AbortSignal.timeout(30000) });
+          if (!response.ok) throw new Error(`Deal API returned HTTP ${response.status}`);
+          const deals = await response.json();
+          if (!Array.isArray(deals) || !deals.some(d => { try { const u = new URL(d?.source_url); return ['https:', 'http:'].includes(u.protocol) && !!u.hostname && !!d?.source_label; } catch { return false; } })) throw new Error('Deal API did not return any entry with a source label and link.');
+          const config = JSON.parse(readFileSync('eas.json', 'utf8'));
+          if (config.build.production.android.buildType !== 'app-bundle') throw new Error('The production profile must produce an AAB.');
+          config.build.production.env = { ...config.build.production.env, EXPO_PUBLIC_BACKEND_URL: url.origin };
+          writeFileSync('eas.json', JSON.stringify(config, null, 2) + '\n');
+          appendFileSync(process.env.GITHUB_ENV, `EXPO_PUBLIC_BACKEND_URL=${url.origin}\n`);
+          JS
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Generate existing mascot assets
+        run: |
+          python -m pip install Pillow==11.3.0
+          python scripts/render_logo.py
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+      - name: Install, test and validate Android bundle
+        run: |
+          npm install --global npm@11.19.1
+          node -e "const fs=require('fs');const p=JSON.parse(fs.readFileSync('package.json','utf8'));p.packageManager='npm@11.19.1';fs.writeFileSync('package.json',JSON.stringify(p,null,2)+'\n');"
+          npm ci --no-audit --no-fund
+          npm run test:beta
+          node --test scripts/test-offer-policy.cjs
+          npx --no-install tsc --noEmit
+          CI=1 npm run lint
+          CI=1 npx --no-install expo export --platform android --output-dir /tmp/glitchradar-verified-aab
+      - name: Build signed AAB and report download URL
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          eas build --platform android --profile production --non-interactive --wait --json > eas-verified-aab.json
+          node --input-type=module <<'JS'
+          import { readFileSync, appendFileSync } from 'node:fs';
+          const raw = JSON.parse(readFileSync('eas-verified-aab.json', 'utf8'));
+          const build = Array.isArray(raw) ? raw[0] : raw;
+          const download = build?.artifacts?.applicationArchiveUrl || build?.artifacts?.buildUrl;
+          if (build?.status !== 'FINISHED' || !download) throw new Error('No finished AAB download was returned.');
+          appendFileSync(process.env.GITHUB_STEP_SUMMARY, `## Android AAB\n\nEAS build: ${build.id}\n\n[Download AAB](${download})\n\nNot submitted to Google Play.\n`);
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: verified-eas-aab-reference
+          path: frontend/eas-verified-aab.json
+          if-no-files-found: ignore
