@@ -13,6 +13,7 @@ from dotenv import load_dotenv
 from fastapi import FastAPI, APIRouter, HTTPException, Request, Response
 import httpx
 from motor.motor_asyncio import AsyncIOMotorClient
+from pymongo.errors import DuplicateKeyError
 from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, field_validator
 from starlette.middleware.cors import CORSMiddleware
 
@@ -29,8 +30,11 @@ from link_checks import check_product_link, purchase_link_allowed
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
 
-MONGO_URL = os.environ['MONGO_URL']
-DB_NAME = os.environ['DB_NAME']
+# Die MongoDB-Integration von Vercel liefert die Adresse als MONGODB_URI.
+MONGO_URL = os.environ.get('MONGO_URL') or os.environ['MONGODB_URI']
+DB_NAME = os.environ.get('DB_NAME') or 'glitchradar'
+# Serverless: keine Dauerschleife möglich, Scans laufen stattdessen beim Abruf.
+ON_VERCEL = bool(os.environ.get('VERCEL'))
 EMERGENT_LLM_KEY = os.environ.get('EMERGENT_LLM_KEY', '').strip()
 
 client = AsyncIOMotorClient(MONGO_URL)
@@ -483,6 +487,7 @@ async def image_proxy(u: str):
 @api_router.get("/glitches")
 async def list_glitches(type: str = "all", sort: str = "new", min_discount: int = 0,
                         shops: str = "", categories: str = "", q: str = ""):
+    await _refresh_on_request()
     await _expire_stale()
     query: dict = {"status": "active"}
     term = q.strip()[:80]
@@ -721,7 +726,10 @@ async def ingest_feeds() -> dict:
 
     urls = [it["source_url"] for it in items]
     existing = {d["source_url"] async for d in db.glitches.find({"source_url": {"$in": urls}}, {"source_url": 1})}
-    fresh = [it for it in items if it["source_url"] not in existing][:60]
+    # Abgelaufene Einträge dürfen aktuellen Deals keinen der 60 Plätze wegnehmen.
+    cutoff = _now() - timedelta(hours=STALE_HOURS)
+    fresh = sorted((it for it in items if it["source_url"] not in existing and it["published_at"] >= cutoff),
+                   key=lambda it: it["published_at"], reverse=True)[:60]
 
     scores: List[dict] = []
     for i in range(0, len(fresh), 25):
@@ -775,6 +783,34 @@ async def _poll_loop() -> None:
         except Exception as e:
             logger.warning(f"Händlerlink-Nachprüfung fehlgeschlagen: {e}")
         await asyncio.sleep(POLL_SECONDS)
+
+
+async def _claim_job(name: str) -> bool:
+    """Atomically claim a periodic job so parallel instances run it only once."""
+    now = _now()
+    due = now - timedelta(seconds=POLL_SECONDS)
+    try:
+        await db.jobs.update_one({"_id": name}, {"$setOnInsert": {"started_at": due - timedelta(seconds=1)}}, upsert=True)
+    except DuplicateKeyError:
+        pass
+    res = await db.jobs.update_one({"_id": name, "started_at": {"$lt": due}}, {"$set": {"started_at": now}})
+    return res.modified_count == 1
+
+
+async def _refresh_on_request() -> None:
+    """Serverless replacement for _poll_loop; at most one bounded job per request.
+
+    The app aborts after 20 s, so both jobs stay well below that.
+    """
+    if not ON_VERCEL:
+        return
+    try:
+        if await _claim_job("ingest"):
+            await asyncio.wait_for(ingest_feeds(), timeout=15)
+        elif await _claim_job("recheck"):
+            await asyncio.wait_for(recheck_purchase_links(), timeout=8)
+    except Exception as e:
+        logger.warning(f"Aktualisierung beim Abruf fehlgeschlagen: {type(e).__name__}: {e}")
 
 
 async def recheck_purchase_links() -> None:
@@ -998,7 +1034,8 @@ async def startup():
             "description": _to_text(d.get("description", "")),
             "title": _to_text(d.get("title", "")),
         }})
-    await db.scans.update_many({"status": "running"}, {"$set": {"status": "failed", "error": "Server-Neustart"}})
+    # Mehrere Instanzen starten unabhängig: nur wirklich hängende Scans abschließen.
+    await db.scans.update_many({"status": "running", "started_at": {"$lt": _now() - timedelta(minutes=5)}}, {"$set": {"status": "failed", "error": "Server-Neustart"}})
     await ensure_auth_indexes(db)
     await db.feedback.create_index([("ip_hash", 1), ("created_at", -1)])
     # Ältere Einträge ehrlich kennzeichnen: Herkunft der Bewertung nicht eindeutig.
@@ -1009,7 +1046,8 @@ async def startup():
     logger.info(f"KI-Sparbetrieb: enabled={s['enabled']} scoring={s['scoring_enabled']} "
                 f"enrich={s['enrich_enabled']} limits={s['daily_limit']}/Tag, {s['total_limit']} gesamt")
     await db.glitches.create_index([("status", 1), ("published_at", -1)])
-    asyncio.create_task(_poll_loop())
+    if not ON_VERCEL:
+        asyncio.create_task(_poll_loop())
 
 
 @app.on_event("shutdown")
