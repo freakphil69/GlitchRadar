@@ -3,14 +3,16 @@ services:
   name: glitchradar-api
   runtime: python
   region: frankfurt
-  plan: starter
+  # Testphase kostenlos. Vor dem öffentlichen Start auf einen Bezahl-Tarif wechseln.
+  plan: free
   rootDir: backend
   buildCommand: python -m pip install -r requirements.txt
   startCommand: python -m uvicorn server:app --host 0.0.0.0 --port "$PORT"
+  healthCheckPath: /health
   envVars:
   - key: MONGO_URL
     sync: false
   - key: DB_NAME
-    sync: false
+    value: glitchradar
   - key: JWT_SECRET
-    sync: false
+    generateValue: true
