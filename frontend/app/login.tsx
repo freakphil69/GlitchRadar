@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ActivityIndicator, Platform, Pressable, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, Pressable, Text, TextInput, View } from "react-native";
 import { useRouter } from "expo-router";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import MaterialCommunityIcons from "@react-native-vector-icons/material-design-icons";
@@ -52,19 +52,6 @@ export default function LoginScreen() {
     }
   };
 
-  const google = async () => {
-    setError(null);
-    setBusy(true);
-    try {
-      const ok = await auth.loginGoogle();
-      if (!ok && Platform.OS !== "web") setError("Google-Anmeldung abgebrochen");
-    } catch (e) {
-      setError((e as Error).message);
-    } finally {
-      if (Platform.OS !== "web") setBusy(false);
-    }
-  };
-
   return (
     <View style={styles.screen}>
       <KeyboardAwareScrollView
@@ -83,17 +70,6 @@ export default function LoginScreen() {
         <Text style={styles.subtitle}>Für PRO und um deinen Stash auf allen Geräten zu behalten.</Text>
 
         <View style={styles.form}>
-          <Pressable testID="login-google-button" onPress={google} disabled={busy} style={styles.googleBtn}>
-            <MaterialCommunityIcons name="google" size={20} color="#1F1F1F" />
-            <Text style={styles.googleText}>Weiter mit Google</Text>
-          </Pressable>
-
-          <View style={styles.orRow}>
-            <View style={styles.orLine} />
-            <Text style={styles.orText}>ODER MIT E-MAIL</Text>
-            <View style={styles.orLine} />
-          </View>
-
           {mode === "register" ? (
             <TextInput
               testID="login-name-input"
@@ -184,19 +160,6 @@ const useStyles = makeStyles((c) => ({
   title: { fontFamily: fonts.displayBold, fontSize: 40, color: c.onSurface, paddingHorizontal: spacing.lg },
   subtitle: { fontFamily: fonts.textRegular, fontSize: 14, color: c.onSurfaceTertiary, paddingHorizontal: spacing.lg },
   form: { paddingHorizontal: spacing.lg, marginTop: spacing.xl, gap: spacing.md },
-  googleBtn: {
-    height: 52,
-    borderRadius: radius.sm,
-    backgroundColor: "#FFFFFF",
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: spacing.sm,
-  },
-  googleText: { fontFamily: fonts.textBold, fontSize: 15, color: "#1F1F1F" },
-  orRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm, marginVertical: spacing.xs },
-  orLine: { flex: 1, height: 1, backgroundColor: c.border },
-  orText: { fontFamily: fonts.mono, fontSize: 10, letterSpacing: 1.5, color: c.muted },
   input: {
     height: 52,
     borderRadius: radius.sm,

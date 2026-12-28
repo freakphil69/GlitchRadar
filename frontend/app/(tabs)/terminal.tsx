@@ -101,6 +101,7 @@ export default function TerminalScreen() {
     { id: "pro", icon: "crown", title: isSubscribed ? "PRO ist aktiv" : "GlitchRadar PRO holen", text: "Unbegrenzte Scans und KI-Pläne", to: "/pro" },
     { id: "favorites", icon: "store-check", title: "Lieblings-Shops", text: favText, to: "/favorites" },
     { id: "hof", icon: "trophy", title: "Hall of Fame", text: "Die größten echten Preisfehler aller Zeiten", to: "/hall-of-fame" },
+    { id: "punkte", icon: "star-circle", title: "Punkte & Rang", text: "Funde melden, Glitch Points sammeln, Belohnungen einlösen", to: "/punkte" },
     { id: "scout", icon: "radar", title: "Scout & Scan-Protokoll", text: "Live-Quellen manuell abfragen", to: "/scout" },
     { id: "faq", icon: "help-circle-outline", title: "Ideenrunde, FAQ & Feedback", text: "Ideen austauschen oder dem Team privat schreiben", to: "/faq" },
     { id: "legal", icon: "scale-balance", title: "Impressum & Datenschutz", text: "Rechtliches und Werbehinweis", to: "/legal" },
@@ -151,7 +152,7 @@ export default function TerminalScreen() {
               <MaterialCommunityIcons name="account-plus" size={24} color={colors.brandPrimary} />
               <View style={{ flex: 1 }}>
                 <Text style={styles.rowTitle}>Anmelden oder registrieren</Text>
-                <Text style={styles.rowText}>Google oder E-Mail – für PRO und Stash-Sync</Text>
+                <Text style={styles.rowText}>Mit E-Mail – für PRO und Stash-Sync</Text>
               </View>
               <MaterialCommunityIcons name="chevron-right" size={20} color={colors.muted} />
             </Pressable>
