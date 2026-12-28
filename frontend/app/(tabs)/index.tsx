@@ -8,6 +8,7 @@ import { ChipRow } from "@/src/components/ChipRow";
 import { GlitchAlarm } from "@/src/components/GlitchAlarm";
 import { TrialEndBanner } from "@/src/components/TrialEndBanner";
 import { GlitchCard } from "@/src/components/GlitchCard";
+import { OttoRank, seasonMoment, type MomentId } from "@/src/components/OttoRank";
 import { POPULAR_SEARCHES, useRecentSearches } from "@/src/lib/recentSearches";
 import { Ticker } from "@/src/components/Ticker";
 import { useGlitches, useStats } from "@/src/lib/queries";
@@ -32,12 +33,22 @@ const SORT_CHIPS = [
   { key: "risk", label: "RISIKOSCHÄTZUNG" },
 ];
 
+const SEASON_TEXT: Partial<Record<MomentId, { title: string; text: string }>> = {
+  silvester: { title: "SILVESTER", text: "Guten Rutsch! Otto feiert mit dir den Jahreswechsel." },
+  neujahr: { title: "NEUJAHR", text: "Frohes neues Jahr! Otto hält weiter die Augen offen." },
+  weihnachten: { title: "WEIHNACHTEN", text: "Frohe Weihnachten wünscht Otto." },
+  ostern: { title: "OSTERN", text: "Frohe Ostern wünscht Otto." },
+  black_friday: { title: "BLACK FRIDAY", text: "Otto hält die Augen nach Deals offen." },
+};
+
 export default function RadarScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { colors } = useTheme();
   const styles = useStyles();
   const settings = useSettings();
+  const season = useMemo(() => seasonMoment(), []);
+  const seasonInfo = season ? SEASON_TEXT[season] : undefined;
 
   const [type, setType] = useState("all");
   const [sort, setSort] = useState("new");
@@ -169,6 +180,15 @@ export default function RadarScreen() {
           ) : (
           <View style={{ gap: spacing.md }}>
             <TrialEndBanner />
+            {season && seasonInfo ? (
+              <View testID="radar-season-banner" style={styles.seasonBanner}>
+                <OttoRank moment={season} width={72} height={86} />
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.seasonTitle}>{seasonInfo.title}</Text>
+                  <Text style={styles.seasonText}>{seasonInfo.text}</Text>
+                </View>
+              </View>
+            ) : null}
             <GlitchAlarm />
             <Pressable testID="radar-hof-banner" onPress={() => router.push("/hall-of-fame")} style={styles.hofBanner}>
               <MaterialCommunityIcons name="trophy" size={20} color={colors.warning} />
@@ -266,6 +286,18 @@ const useStyles = makeStyles((c) => ({
     gap: spacing.md,
     paddingBottom: spacing.xl,
   },
+  seasonBanner: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.md,
+    borderWidth: 1,
+    borderColor: c.brandPrimary,
+    backgroundColor: c.surfaceSecondary,
+    borderRadius: radius.md,
+    padding: spacing.sm,
+  },
+  seasonTitle: { fontFamily: fonts.mono, fontSize: 12, letterSpacing: 2, color: c.brandPrimary },
+  seasonText: { fontFamily: fonts.textRegular, fontSize: 13, lineHeight: 18, color: c.onSurfaceSecondary },
   hofBanner: {
     flexDirection: "row",
     alignItems: "center",
